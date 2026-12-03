@@ -1,0 +1,16 @@
+name: kavia-playbook
+id: ari:cloud:compass:5e94d758-a794-4b1d-8c6d-fc24ab811c25:component/eaa92134-53b3-4c85-a00a-1874d1736e0e/52c4bf6f-4763-4b72-b2d1-438b2ceff6b7
+description: Reusable KAVIA playbooks, skills, and workflows for engineering teams.
+configVersion: 1
+typeId: SERVICE
+fields:
+  tier: 4
+links:
+  - name: null
+    type: REPOSITORY
+    url: https://github.com/Kavia-ai/kavia-playbook
+relationships:
+  DEPENDS_ON: []
+labels:
+  - source:github
+customFields: null
