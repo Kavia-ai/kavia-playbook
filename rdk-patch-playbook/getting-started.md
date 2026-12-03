@@ -26,7 +26,7 @@ flowchart LR
 
 The Markdown skill guides are portable instructions, not automatically installed extension commands. For a first run, open or attach the relevant guide to the KAVIA session and paste its prompt with your private record IDs. If the team registers the guide using its supported KAVIA skills mechanism, confirm it appears in the project's skill selector before relying on it.
 
-To reuse the two workflows, copy the `.md` files from the repository's [workspace workflow directory](../.kavia/workflows/) into `.kavia/workflows/` at the root of the **private consuming workspace**. Keep filenames and YAML headers unchanged. Make the referenced skill guides available to that workspace. Confirm both names are visible in the workflow catalog; otherwise follow the stages manually. Before giving an agent private code, verify its data route is authorized. GitHub MCP access to the public playbook does not grant access to private repos.
+This use case owns its [workflow directory](.kavia/workflows/). To explore it directly, open `rdk-patch-playbook/` as the workspace root, not the whole catalog. To reuse the two workflows in a private project, copy the `.md` files from that directory into `.kavia/workflows/` at the root of the **private consuming workspace**. Keep filenames and YAML headers unchanged. Make the referenced skill guides available to that workspace. Confirm both names are visible in the workflow catalog; otherwise follow the stages manually. Before giving an agent private code, verify its data route is authorized. GitHub MCP access to the public playbook does not grant access to private repos.
 
 ## Before a device run
 

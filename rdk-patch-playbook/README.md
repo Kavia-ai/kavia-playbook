@@ -7,8 +7,8 @@ Use this when moving downstream broadband gateway changes onto a newer upstream 
 1. **Learn without hardware:** walk through the [synthetic DHCP lease example](examples/dhcp.md). Try answering the review question before reading its answer.
 2. **Prepare a private engineering workspace:** follow [Getting Started](getting-started.md). Establish which host edits code, which builds images and which runs tests.
 3. **Make a private working copy of the [records](templates/records.md).** Pin the layer and source revisions once. Use stable patch IDs across assessment, code review and tests.
-4. **Assess before editing:** use [the skills index](skills/README.md) and [assessment workflow](../.kavia/workflows/assess-patch-batch.md). Try one dependency group first. A reviewer signs off on the decision.
-5. **Port only approved behavior:** follow [port and validate](../.kavia/workflows/port-and-validate.md). Record what the board proved and what still requires product hardware.
+4. **Assess before editing:** use [the skills index](skills/README.md) and [assessment workflow](.kavia/workflows/assess-patch-batch.md). Try one dependency group first. A reviewer signs off on the decision.
+5. **Port only approved behavior:** follow [port and validate](.kavia/workflows/port-and-validate.md). Record what the board proved and what still requires product hardware.
 
 ```mermaid
 flowchart TD
