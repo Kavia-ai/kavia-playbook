@@ -16,14 +16,17 @@ Open the folder that matches your task and read its `README.md`. To try a skill 
    Read that use case’s README and inventory its skill guides and .kavia/workflows/ files. Do not import other use cases or treat the skills index as a skill.
    Create one reusable project skill per guide, preserving its instructions. Install each workflow in .kavia/workflows/ at my open project root, preserving its filename, YAML header, and contents.
    Perform the setup, not just a plan. Skip identical items. Ask before replacing anything different; leave unrelated items alone. Do not run workflows, execute examples, or edit application code.
-   Compare the result with the source inventory. List each skill and workflow as created, already present, or unresolved. Check discovery where possible and distinguish files present from items verified available. If an input is unreadable, report it rather than inventing it.
+   When finished, list the skills you created and the workflows you installed. List items that were already present or unresolved separately. Compare the result with the source inventory. If an input is unreadable or an installed item is not discoverable, say which one.
    ```
 
-3. If offered a save scope, choose **Project**. In **KAVIA Settings → Skills**, check the names against the Task report. To verify workflows, ask the Task to list this workspace’s available workflows **without running them**.
+3. If offered a save scope, choose **Project**. KAVIA lists the skills it created when setup finishes. To check what is available now, ask in the **Task** tab:
+
+   - **Workflows:** “List the workflows available in this project. Do not run them.”
+   - **Skills:** “List the skills available in this project.”
 
 **If the Task cannot read the URL:** download the selected folder and provide its README, skill guides, and workflow files as inputs. Include the hidden `.kavia/workflows/` directory; the skill guides alone are not the whole playbook.
 
-**If a workflow is missing:** confirm `.kavia/workflows/` is under the project folder open in VS Code, not the downloaded catalog. Compare the filename and YAML header with the original. If discovery is still unavailable, open the workflow Markdown and follow its stages manually.
+**If an expected item is missing from the list:** give KAVIA its name in the Task tab and ask, “Why is this item missing from the available list? Compare this project with the playbook and report what you find without changing anything.”
 
 ## Adding a use case
 
@@ -36,4 +39,4 @@ Create a top-level folder with its own `README.md`. Keep guides in `<use-case>/s
 | Choose | Start with the README in the folder that matches your task. |
 | Try | Use one guide for a single session without saving it. |
 | Set up | Submit the Task prompt to install the selected use case’s skills and workflows without running them. |
-| Verify | Compare available skills and workflows with the Task inventory. |
+| Verify | Ask KAVIA in the Task tab to list the available workflows or skills. |

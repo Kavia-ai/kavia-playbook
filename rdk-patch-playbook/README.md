@@ -20,12 +20,15 @@ https://github.com/Kavia-ai/kavia-playbook/tree/main/rdk-patch-playbook
 
 Read this folder’s README, skills/README.md, the five skill guides it lists, and every file in .kavia/workflows/. Create one reusable project skill per guide, preserving its instructions. Install both workflows, assess-patch-batch.md and port-and-validate.md, in .kavia/workflows/ at my open project root. Preserve filenames, YAML headers, and workflow contents.
 Perform the setup rather than giving me manual steps. Skip identical items; ask before replacing anything different. Leave unrelated files alone. Do not run either workflow, port patches, build images, access devices, or edit application code.
-Reconcile the result against the source: list each skill and workflow as created, already present, or unresolved. Check discovery where possible, and report separately anything copied but not verified available. If a source is inaccessible, tell me which one.
+When finished, list the skills you created and the workflows you installed. List items that were already present or unresolved separately. Account for all five guides and both workflows. If a source is inaccessible or an installed item is not discoverable, say which one.
 ```
 
-If prompted for a save scope, choose **Project**. In **KAVIA Settings → Skills**, compare the five entries with the [skills index](skills/README.md). Ask the Task to list available workflows without running them; look for `assess-patch-batch` and `port-and-validate`.
+If prompted for a save scope, choose **Project**. KAVIA lists the skills it created when setup finishes. To verify availability, ask KAVIA in the **Task** tab:
 
-**Missing input or workflow?** If the Task cannot read GitHub, download the use-case folder and provide its README, skills index, five guides, and [two workflow files](.kavia/workflows/) as inputs instead. If a workflow was copied but not discovered, check the open project root, filename, and YAML header against the original. If it still does not appear, follow the Markdown stages manually.
+- “List the workflows available in this project. Do not run them.” Look for `assess-patch-batch` and `port-and-validate`.
+- “List the skills available in this project.” Compare the names with the five guides in the [skills index](skills/README.md).
+
+If an expected item is missing, give KAVIA its name in the Task tab and ask why it is not available. If the Task cannot read GitHub, download the use-case folder and provide its README, skills index, five guides, and [two workflow files](.kavia/workflows/) as inputs instead.
 
 ## Your first project run
 
