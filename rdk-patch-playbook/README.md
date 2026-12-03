@@ -2,30 +2,37 @@
 
 Use this when moving downstream broadband gateway changes onto a newer upstream release. The running example is a PNM/Utopia LAN migration to a 26Q2 target with Banana Pi validation. Substitute your own release, recipes and board. Success means every supplied patch has a defensible decision, not that every patch has been reapplied.
 
+## Try it without installing the playbook
+
+Start with the [fictional DHCP exercise](examples/dhcp.md). No private checkout, hardware, or saved skills are needed. Attach the [upstream triage guide](skills/upstream-triage.md) to a KAVIA session and paste only the **Read the three inputs** table from the exercise. Then ask:
+
+> Use this guide for this task only. Should I retire or adapt this patch? What lease duration would a LAN client see on its first connection after a cold start, and why? Do not save a skill, change code, or run tests.
+
+**Check your answer:** the target handles live changes but starts with the 3600-second default instead of the persisted 7200 seconds. **Adapt** the missing startup behavior rather than retiring the patch. These numbers are expected outcomes in a fictional example, not measured results.
+
 ## How to use this playbook
 
-Open **the project where you want to use the skills** in VS Code. Open KAVIA Chat, select **Act**, and paste this prompt:
+Install the [KAVIA extension for VS Code](https://marketplace.visualstudio.com/items?itemName=kavia-ai.kavia-chat) if needed. Open **the project where you want the playbook installed**, sign in to KAVIA, open the **Task** tab, and submit:
 
 ```text
-Create reusable KAVIA skills for my current project from this public playbook:
+Set up the entire RDK patch playbook in my current project from:
 https://github.com/Kavia-ai/kavia-playbook/tree/main/rdk-patch-playbook
 
-Read skills/README.md in that folder. Create one skill for each of the five guides it lists; preserve each guide’s instructions. Skip identical skills and ask before replacing a skill with different instructions. Set up the skills only: do not run workflows, port patches, or modify project source code. List the skills you created or skipped and flag anything you could not read.
+Read this folder’s README, skills/README.md, the five skill guides it lists, and every file in .kavia/workflows/. Create one reusable project skill per guide, preserving its instructions. Install both workflows, assess-patch-batch.md and port-and-validate.md, in .kavia/workflows/ at my open project root. Preserve filenames, YAML headers, and workflow contents.
+Perform the setup rather than giving me manual steps. Skip identical items; ask before replacing anything different. Leave unrelated files alone. Do not run either workflow, port patches, build images, access devices, or edit application code.
+Reconcile the result against the source: list each skill and workflow as created, already present, or unresolved. Check discovery where possible, and report separately anything copied but not verified available. If a source is inaccessible, tell me which one.
 ```
 
-If prompted for a save scope, choose **Project**. Then open the skill selector and check for the five skills in the [skills index](skills/README.md): patch inventory, upstream triage, PNM/Utopia port, Banana Pi validation, and Automatics evidence.
+If prompted for a save scope, choose **Project**. In **KAVIA Settings → Skills**, compare the five entries with the [skills index](skills/README.md). Ask the Task to list available workflows without running them; look for `assess-patch-batch` and `port-and-validate`.
 
-**If chat can’t open the link:** download the public guides in your browser, attach the skills index and its five guide files to chat, and ask KAVIA to use the attachments instead of the URL.
+**Missing input or workflow?** If the Task cannot read GitHub, download the use-case folder and provide its README, skills index, five guides, and [two workflow files](.kavia/workflows/) as inputs instead. If a workflow was copied but not discovered, check the open project root, filename, and YAML header against the original. If it still does not appear, follow the Markdown stages manually.
 
-**To try one guide without saving a skill:** attach that guide and ask, “Use this guide for this conversation only.”
+## Your first project run
 
-## Your first run
-
-1. **Learn without hardware:** walk through the [synthetic DHCP lease example](examples/dhcp.md). Try answering the review question before reading its answer.
-2. **Prepare a private engineering workspace:** follow [Getting Started](getting-started.md). Establish which host edits code, which builds images and which runs tests.
-3. **Make a private working copy of the [records](templates/records.md).** Pin the layer and source revisions once. Use stable patch IDs across assessment, code review and tests.
-4. **Assess before editing:** use [the skills index](skills/README.md) and [assessment workflow](.kavia/workflows/assess-patch-batch.md). Try one dependency group first. A reviewer signs off on the decision.
-5. **Port only approved behavior:** follow [port and validate](.kavia/workflows/port-and-validate.md). Record what the board proved and what still requires product hardware.
+1. **Prepare a private engineering workspace:** follow [Getting Started](getting-started.md). Establish which host edits code, which builds images and which runs tests.
+2. **Make a private working copy of the [records](templates/records.md).** Pin the layer and source revisions once. Use stable patch IDs across assessment, code review and tests.
+3. **Assess before editing:** use [the skills index](skills/README.md) and [assessment workflow](.kavia/workflows/assess-patch-batch.md). Try one dependency group first. A reviewer signs off on the decision.
+4. **Port only approved behavior:** follow [port and validate](.kavia/workflows/port-and-validate.md). Record what the board proved and what still requires product hardware.
 
 ```mermaid
 flowchart TD
@@ -47,7 +54,7 @@ Change the pinned revisions, machine, components, test cases and acceptance crit
 
 | Topic | Summary |
 | --- | --- |
-| Setup | Use the VS Code chat prompt to create project skills, or attach one guide for a single conversation. |
-| Start | Try one fictional decision before connecting to a real workspace. |
+| Try | Use the fictional DHCP inputs to practice a decision without installing anything. |
+| Setup | Use the Task tab to create five skills and install two workflows; verify before running them. |
 | Assess | Review the inventory and intent before making changes. |
 | Finish | Record the reviewed decision and, for ports, build and test evidence. |
