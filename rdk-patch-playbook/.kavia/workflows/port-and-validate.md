@@ -14,7 +14,7 @@ Use a private branch and private evidence store. Bring approved ledger rows, pin
 | 2. Build / authorized builder | Build the reviewed layer and recipe for the recorded machine. | Build result, image ID and revisions. No image or failed build: stop before deployment. |
 | 3. Validate / lab owner | Confirm device model, recovery and independent management. Run baseline smoke then compare the behavior on identified baseline and candidate. | Paired observations, including LAN-client evidence; stop if setup invalid or recovery unavailable. |
 | 4. Capture / QA | Map a verified Automatics assertion, run or hand off to an authorized operator. | Private case/run IDs and result, or documented gap; do not equate manual and automated results. |
-| 5. Decide / reviewer | Check evidence against approved criterion and product hardware limitations. | Accept, rework or defer with owner and residual risk. |
+| 5. Decide / reviewer | Check evidence against approved criterion and product hardware limitations. | Accept, rework or defer with owner and residual risk. Failed attempts remain in the record. |
 
 Start prompt: “Process approved group `<IDs>` from manifest `<M>`. Stop at any unmet gate. Link artifacts instead of including raw logs. Return actual results separately from expected outcomes.” After failure resume at the first invalidated stage; a changed build needs new image-specific evidence.
 
