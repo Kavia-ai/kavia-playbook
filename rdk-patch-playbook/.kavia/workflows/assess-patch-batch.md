@@ -1,25 +1,24 @@
 ---
 name: assess-patch-batch
-description: Assess one pinned group of downstream patches and produce reviewed migration decisions without editing source.
+description: Assess downstream patch behavior against a pinned vanilla target and record a reviewed route for each original ID.
 ---
 # Assess a patch batch
 
-Run in the private engineering workspace. Bring the baseline manifest, layer, component checkouts, ledger and the patch-inventory and upstream-triage guides. Limit context to one dependency group. Use record IDs instead of repeating full logs.
+Work in the private project, one dependency group at a time. Use the patch inventory and upstream triage guides. Update the private Markdown ledger as findings become available; do not edit source, build or deploy during assessment.
 
-## Stages
-
-| Stage / role | Inputs and action | Output and gate |
+| Stage / role | Action | Output and gate |
 | --- | --- | --- |
-| 1. Inventory / engineer + KAVIA | Resolve recipe selection, machine constraints and order for the supplied group. | Private ledger rows. Stop on missing patches or unverified machine selection affecting the decision. |
-| 2. Compare / KAVIA | Use pinned original source, downstream change and target. Inspect changed behavior and minimal Git excerpts; optionally look up exact refs with GitHub MCP or gh. | One recommendation, source references and acceptance criterion per ID. Label unknowns rather than inferring equivalence. |
-| 3. Review / component owner | Check behavioral evidence and dependencies. Approve, correct or request further evidence. | Reviewer and status in ledger; approved port/adapt rows enter backlog. No code edits in this workflow. |
+| 1. Preflight / engineer | Resolve old vanilla component source, ordered downstream layer and new vanilla target for the manifest, machine and recipe. Check manifest-to-component revisions and access. | Pinned inputs per component. Mark affected IDs pending with missing evidence and an owner. |
+| 2. Inventory / engineer + KAVIA | Reconcile all supplied IDs against effective recipe selection and dependencies. Flag possible same-feature or same-ticket groups separately from prerequisites. | One ledger row per original ID; list discrepancies and proposed group membership. |
+| 3. Assess patch fitment / KAVIA | Derive intended behavior from old source plus downstream changes. Trace the same event, conditions and observable result on the target. A release brief is a lead, not proof. | For each evidenced row recommend **no longer required**, **can be ported**, or **needs redesign**. Cite pinned evidence, reason and acceptance criterion. If insufficient, leave outcome blank and status pending evidence. |
+| 4. Review / component owner | Review each outcome. For a proposed consolidation check shared behavior, dependencies, ordering and criteria per member; approve or reject grouping explicitly. | Record reviewer, status and group decision. Close approved retirements; send approved direct ports to `port-and-validate` and architectural changes to `redesign-patch`. Approval of fitment is not approval of a design. |
 
-Start prompt: “Assess batch `<IDs>` against manifest `<M>`. Return changed ledger rows and blockers only. Stop for human review.” Resume blocked rows only after obtaining the missing evidence. Reassess if any pinned input changes.
+Start prompt: “Assess IDs `<IDs>` for manifest `<M>`. Update only their private ledger records. Return changed rows, candidate groups, remaining count discrepancies and blockers. Stop for review.” Reassess affected rows if inputs change. Keep failed or superseded decisions traceable.
 
 ## Summary
 
 | Topic | Summary |
 | --- | --- |
-| Trigger | New baseline or unassessed dependency group. |
-| Output | Traceable reviewed decisions. |
-| Stop | No implementation during assessment. |
+| Question | Does vanilla target behavior already meet the original requirement? |
+| Accounting | Preserve every original ID, even if a combined change is proposed. |
+| Gate | Evidence gaps pause a row; only reviewed decisions advance. |

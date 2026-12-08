@@ -1,27 +1,26 @@
 ---
 name: port-and-validate
-description: Port one approved behavior group and gather build, reference-board and Automatics evidence for review.
+description: Implement one approved behavior group and gather build, reference-board and Automatics evidence for review.
 ---
 # Port and validate one behavior group
 
-Use a private branch and private evidence store. Bring approved ledger rows, pinned target, acceptance criteria and the PNM/Utopia port, Banana Pi validation and Automatics evidence guides. Separate engineering, builder and lab permissions.
-
-## Stages
+Use a private branch and evidence store. Bring pinned source, approved ledger rows, criteria per original ID and the PNM/Utopia port, Banana Pi validation and Automatics evidence guides. Separate engineering, builder and lab permissions.
 
 | Stage / role | Inputs and action | Output and gate |
 | --- | --- | --- |
-| 1. Implement / engineer + KAVIA | Confirm approved group and target SHA; make the smallest behavior-preserving change and check layer order. | Private diff linked to IDs. Stop for review on scope or interface change. |
-| 2. Build / authorized builder | Build the reviewed layer and recipe for the recorded machine. | Build result, image ID and revisions. No image or failed build: stop before deployment. |
-| 3. Validate / lab owner | Confirm device model, recovery and independent management. Run baseline smoke then compare the behavior on identified baseline and candidate. | Paired observations, including LAN-client evidence; stop if setup invalid or recovery unavailable. |
-| 4. Capture / QA | Map a verified Automatics assertion, run or hand off to an authorized operator. | Private case/run IDs and result, or documented gap; do not equate manual and automated results. |
-| 5. Decide / reviewer | Check evidence against approved criterion and product hardware limitations. | Accept, rework or defer with owner and residual risk. Failed attempts remain in the record. |
+| 1. Confirm scope / engineer | Accept a reviewed **can be ported** row, or **needs redesign** with explicit component-owner approval of the design revision. Check target SHA and approved membership before combining changes. | Authorized scope and criterion per original ID. Without design approval, return to `redesign-patch`; without fitment evidence, return to assessment. |
+| 2. Implement / engineer + KAVIA | Make the smallest approved change; check effective layer order and dependencies. | Private target patch or diff linked back to every original ID, including all consolidated members. Stop if an interface or scope change invalidates approval. |
+| 3. Build / authorized builder | Build the reviewed layer and recipe for the recorded machine. | Record build result, image ID and revisions. No image or failed build: stop before deployment. |
+| 4. Validate / lab owner | Verify device, recovery and independent management. Run baseline smoke, then compare identified vanilla and candidate images under the same conditions. | Paired LAN-client observations for each criterion. Stop if setup or recovery is invalid. |
+| 5. Capture / QA | Map verified Automatics assertions and run or hand off to the authorized operator. | Private case/run IDs and actual results, or explicit gaps; do not equate manual checks and automated passes. |
+| 6. Decide / reviewer | Check each original criterion and product-hardware limitations. | Accept, rework or defer with owner and residual risk. Preserve failed attempts. |
 
-Start prompt: “Process approved group `<IDs>` from manifest `<M>`. Stop at any unmet gate. Link artifacts instead of including raw logs. Return actual results separately from expected outcomes.” After failure resume at the first invalidated stage; a changed build needs new image-specific evidence.
+Start prompt: “Process approved IDs `<IDs>` for manifest `<M>`. Verify direct-port or design approval before edits. Link evidence and report actual vs expected results.” Resume at the first invalidated stage. A new image needs new image-specific evidence.
 
 ## Summary
 
 | Topic | Summary |
 | --- | --- |
-| Input | Approved port or adaptation. |
-| Evidence | Build and image IDs, paired observations, case/run outcome. |
-| Exit | Reviewed result or explicit blocker; no assumed hardware coverage. |
+| Entry | Approved direct port or explicitly approved target design. |
+| Trace | Link the target change to every source ID. |
+| Exit | Record build, device and case outcomes or an explicit blocker. |

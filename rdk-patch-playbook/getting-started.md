@@ -1,36 +1,39 @@
-# Getting started: from VS Code to a private patch workspace
+# Getting started: prepare a private RDK-B patch workspace
 
-You need an authorized source checkout, an approved KAVIA tenant and model route, and the release references supplied by the project owner. Hardware is not required for initial inventory. Device validation also needs a known-good baseline image, a lab owner, a recovery method, a LAN client and access to the team's Automatics runner. Do not place credentials in prompts or public issues.
+Open an authorized project using an approved tenant and model route. Initial assessment needs source, not hardware. Never paste credentials, full environment dumps or private patches into public issues.
 
-## Choose the SSH route
+## Three-input preflight
+
+Fill in the [baseline manifest](templates/records.md) before assessment. A release label is not a revision. An RDK workspace may use a manifest to assemble many repositories; do not treat the workspace, layer and component as one Git history.
+
+| Input | What to pin and check |
+| --- | --- |
+| Old vanilla release | Record the manifest repository and immutable revision (or equivalent checkout provenance). Resolve the affected recipe to its component repository, path and exact source commit. Confirm this is the unpatched baseline. |
+| Downstream layer | Record the layer repository and commit, machine, recipe and active append. Determine the effective ordered patch list including machine overrides. Resolve each supplied ID to its patch and any prerequisite patches. |
+| New vanilla target | Independently resolve the target manifest revision, recipe and component checkout. Verify the unpatched target commit, including moved or replaced components. Do not assume old and new paths match. |
+
+Repeat component entries as needed and record how each revision was resolved. If an input is inaccessible or selection is uncertain, record which IDs it affects and who can supply the evidence. Inventory may continue; do not decide those rows.
+
+## Choose the workspace and lab route
+
+**Illustrative topology only.** Confirm the actual hosts, image delivery procedure and evidence retrieval path with the lab owner. Roles may share hosts or be separate; no jump host or runner placement is assumed.
 
 ```mermaid
 flowchart LR
-  V[Engineer: VS Code and Remote SSH] -->|Direct if supported| P[Banana Pi: device under test]
-  V -->|Fallback workspace| H[Approved Linux development host]
-  H -->|SSH for observation| P
-  W[Private source workspace] --> B[Approved Yocto build system]
-  B -->|Identified image via lab procedure| P
-  T[Automatics runner] -->|Lab integration| P
+  V[VS Code with private workspace] --> B[Authorized Yocto builder]
+  B -->|Approved image delivery| P[Reference board]
+  T[Automatics runner or operator] -->|Lab procedure| P
+  T --> R[Private run record]
   L[Ethernet LAN client] --- P
 ```
 
-1. In VS Code, select **Remote-SSH: Connect to Host**, choose the lab-approved SSH alias and verify its host fingerprint against the lab record. Open the authorized project folder. Do not turn off host-key checking.
-2. In the remote window, open the KAVIA extension, sign in to the approved environment and start a project session for that folder. Check the remote terminal with `hostname`, `git rev-parse --show-toplevel` and `git rev-parse HEAD`. Expected: the intended host, private checkout and approved commit. A plain SSH shell alone does not prove extension compatibility.
-3. If the board image cannot run VS Code Server or the extension cannot read the checkout, use the development host as the Remote-SSH workspace instead. Keep the Pi as device under test. Do not install development dependencies onto the reference image to make it pass. Builds stay on the approved builder for either route.
-4. Fill in the [private baseline manifest](templates/records.md). A release name is not a commit. Record each component separately; the layer commit is not the Utopia or PNM commit. Mark unknown inputs explicitly.
-
-**Verification prompt:** “Without modifying files, report the host, workspace and checked-out revisions you can verify. Compare them with my baseline manifest. List inaccessible references and capabilities separately. Do not print credentials or full environment dumps.”
-
-## Load the guides and workflows
-
-The Markdown skill guides are portable instructions, not automatically installed extension commands. For a first run, open or attach the relevant guide to the KAVIA session and paste its prompt with your private record IDs. If the team registers the guide using its supported KAVIA skills mechanism, confirm it appears in the project's skill selector before relying on it.
-
-This use case owns its [workflow directory](.kavia/workflows/). To explore it directly, open `rdk-patch-playbook/` as the workspace root, not the whole catalog. To reuse the two workflows in a private project, copy the `.md` files from that directory into `.kavia/workflows/` at the root of the **private consuming workspace**. Keep filenames and YAML headers unchanged. Make the referenced skill guides available to that workspace. Confirm both names are visible in the workflow catalog; otherwise follow the stages manually. Before giving an agent private code, verify its data route is authorized. GitHub MCP access to the public playbook does not grant access to private repos.
+1. For a remote checkout, use **Remote-SSH: Connect to Host**, choose the approved alias and verify its fingerprint. Open the project in the remote window. Prefer an approved development host if the board cannot run VS Code Server. Do not install development dependencies on a reference image to make it work.
+2. Confirm KAVIA can read the intended workspace. Check `hostname` and, inside each relevant checkout, `git rev-parse --show-toplevel` and `git rev-parse HEAD`. Match the results to the manifest. An SSH shell alone does not prove extension compatibility.
+3. Ask in the Task tab: “Without editing files, compare the accessible checkouts with my three pinned inputs. List verified revisions, unresolved selections and affected IDs. Do not print secrets.” Install and verify the six skills and three workflows using the [setup prompt](README.md). To try a guide without installing, attach its Markdown for one task only.
 
 ## Before a device run
 
-Ask the lab owner to identify the board model, baseline image, allowed deployment procedure, management path independent of the LAN being tested, and known-good recovery image or console. Verify which real Automatics cases support that board and Ethernet client. No runner access? Continue assessment, record **not run**, and hand execution to the operator. Do not change LAN settings over your only recovery connection.
+Have the lab owner confirm board model, baseline image, builder, approved deployment procedure, access independent of the LAN under test, recovery image or console, Ethernet client, runner operator and how to retrieve the case/run result. Without runner access, record **not run** and request an operator handoff. Without recovery, do not deploy or change LAN settings.
 
 ## References
 
@@ -40,6 +43,6 @@ Ask the lab owner to identify the board model, baseline image, allowed deploymen
 
 | Topic | Summary |
 | --- | --- |
-| Source | Verify private repo access and immutable revisions. |
-| SSH | Use direct board development only when compatible; otherwise use a development host. |
-| Recovery | Verify management, recovery and runner access before a device change. |
+| Inputs | Pin both vanilla sources and the ordered downstream layer. |
+| Workspace | Verify the actual component checkouts; keep blocked rows pending. |
+| Lab | Confirm the team's real build, deployment, recovery and test routes before use. |
