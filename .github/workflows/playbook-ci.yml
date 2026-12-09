@@ -1,0 +1,21 @@
+name: playbook-ci
+
+on: [push, pull_request]
+
+jobs:
+  toolkit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck
+
+      - name: Shellcheck toolkit scripts
+        run: shellcheck -S error post-quantum-tls-migration/toolkit/scripts/*.sh post-quantum-tls-migration/toolkit/tests/*.sh
+
+      - name: Analyzer fixture test
+        run: bash post-quantum-tls-migration/toolkit/tests/test-analyze.sh
+
+      - name: Playbook path and workflow checks
+        run: bash post-quantum-tls-migration/toolkit/tests/check-docs.sh
