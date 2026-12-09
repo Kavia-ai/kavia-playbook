@@ -1,0 +1,4 @@
+{"ts":"2026-12-05T20:08:38Z","probe":"POSITIVE","expectation":"TLS1.3 + X25519MLKEM768","protocol":"TLSv1.3","group":"X25519MLKEM768","result":"PASS"}
+{"ts":"2026-12-05T20:08:38Z","probe":"FALLBACK","expectation":"TLS1.3 + classical group","protocol":"TLSv1.3","group":"X25519","result":"PASS"}
+{"ts":"2026-12-05T20:08:38Z","probe":"DEFAULT","expectation":"TLS1.3 + hybrid (client default)","protocol":"TLSv1.3","group":"X25519MLKEM768","result":"PASS"}
+{"ts":"2026-12-05T20:08:38Z","probe":"TLS12","expectation":"TLS1.2 handshake succeeds (classical)","protocol":"TLSv1.2","group":"X25519","result":"PASS"}
