@@ -18,14 +18,15 @@ connection logs, and check which clients still fall back to classical TLS.
    handshake latency from S3.
 4. Runs a client compatibility matrix (curl, Python, Node, Chrome) directly and
    through a local Squid CONNECT proxy.
-5. Tears everything down by tag when finished.
+5. Tears down the resources it created when finished, after checking each
+   one carries the toolkit's ownership tags.
 
 ## Prerequisites
 
 - Linux/macOS with: `aws` CLI v2, `curl`, `python3`, `docker`, and bash.
 - Credentials for a **sandbox AWS account** (never a production account — set
-  `GUARD_PROD_ACCOUNTS` in `.env` to your production account IDs so every script
-  hard-fails against them).
+  `GUARD_PROD_ACCOUNTS` in `.env` to your production account IDs so the scripts
+  that create or delete resources hard-fail against them).
 - IAM permissions for: EC2 (VPC/IGW/subnets/SG/route tables), ELBv2, ACM
   (import/delete), S3 (bucket create/policy/delete), STS, Resource Groups
   Tagging API.
@@ -68,10 +69,14 @@ summary shows hybrid groups dominating.
 
 ## Safety
 
-- Every script re-checks the caller account and refuses to run against the
-  guarded production account.
-- All resources are created with `Project=pq-tls-sandbox`; teardown matches on
-  that tag only.
+- `preflight.sh`, the `setup-*.sh` scripts and `teardown.sh` re-check the caller
+  account and refuse to run against a guarded production account, or when
+  `GUARD_PROD_ACCOUNTS` is empty. `verify-tls.sh`, `client-matrix.sh` and
+  `analyze-logs.sh` only read from the sandbox ALB and its log bucket, and do
+  not change AWS resources.
+- Resources are created with `Project=pq-tls-sandbox` and
+  `ManagedBy=pq-tls-toolkit`. Setup and teardown only reuse or delete a
+  resource that carries both tags.
 - The security group opens tcp/443 to `0.0.0.0/0` — acceptable for a throwaway
   fixed-response sandbox, not for anything real.
 - Cost while running: one ALB (~$0.023/hr + LCU) + S3 pennies. Run

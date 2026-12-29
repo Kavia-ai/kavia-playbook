@@ -36,9 +36,39 @@ for wf in .kavia/workflows/*.md; do
   grep -q '^description: ' "$wf" || { echo "NO description: $wf"; FAILURES=$((FAILURES + 1)); }
 done
 
+# --- Kavia.md / AGENTS.md guides ------------------------------------------------------
+# Each Kavia.md needs a byte-identical AGENTS.md beside it, at most 200 lines, and
+# relative links that resolve.
+GUIDE_COUNT=0
+while IFS= read -r guide; do
+  GUIDE_COUNT=$((GUIDE_COUNT + 1))
+  dir="$(dirname "$guide")"
+  agents="$dir/AGENTS.md"
+  if [[ ! -f "$agents" ]]; then
+    echo "MISSING AGENTS.md next to $guide"
+    FAILURES=$((FAILURES + 1))
+  elif ! cmp -s "$guide" "$agents"; then
+    echo "NOT BYTE-IDENTICAL: $guide and $agents"
+    FAILURES=$((FAILURES + 1))
+  fi
+  lines="$(wc -l <"$guide" | tr -d ' ')"
+  if [[ "$lines" -gt 200 ]]; then
+    echo "TOO LONG: $guide has $lines lines (max 200)"
+    FAILURES=$((FAILURES + 1))
+  fi
+  while IFS= read -r link; do
+    case "$link" in ''|http*|mailto:*) continue ;; esac
+    if [[ ! -e "$dir/$link" ]]; then
+      echo "BROKEN LINK in $guide: $link"
+      FAILURES=$((FAILURES + 1))
+    fi
+  done < <(grep -oE '\]\([^)]+\)' "$guide" | sed -E 's/^\]\(//; s/\)$//; s/#.*//')
+done < <(find . -name Kavia.md -not -path './.git/*' | sort)
+[[ "$GUIDE_COUNT" -gt 0 ]] || { echo "NO Kavia.md guides found"; FAILURES=$((FAILURES + 1)); }
+
 if [[ "$FAILURES" -gt 0 ]]; then
   echo "$FAILURES check(s) failed"
   exit 1
 fi
 
-echo "check-docs: all script references resolve; workflow headers present"
+echo "check-docs: script references resolve; workflow headers present; $GUIDE_COUNT guide pair(s) valid"

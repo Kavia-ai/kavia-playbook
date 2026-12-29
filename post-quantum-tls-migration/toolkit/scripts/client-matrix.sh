@@ -88,17 +88,30 @@ fetch_chrome() { # fetch_chrome [proxy]
   local extra=() profile
   profile="$(mktemp -d)"
   [[ -n "${1:-}" ]] && extra=(--proxy-server="$1")
-  timeout 30 google-chrome --headless --disable-gpu --no-first-run --no-default-browser-check \
+  with_timeout 30 google-chrome --headless --disable-gpu --no-first-run --no-default-browser-check \
     --ignore-certificate-errors --user-data-dir="$profile" \
     "${extra[@]}" --dump-dom "$URL" 2>/dev/null || true
   rm -rf "$profile"
+}
+
+with_timeout() { # with_timeout <seconds> <command...>
+  # macOS has no `timeout` by default: use GNU `timeout`/`gtimeout` when present,
+  # otherwise run without a time limit.
+  local secs="$1"; shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$secs" "$@"
+  elif command -v gtimeout >/dev/null 2>&1; then
+    gtimeout "$secs" "$@"
+  else
+    "$@"
+  fi
 }
 
 verdict() { # verdict <body> <capable> <client> <path>
   local body="$1" capable="$2" client="$3" path="$4"
   if body_matches "$body"; then
     printf 'PASS'
-  elif [[ -z "$PROXY_UP" && "$path" == "proxy" ]]; then
+  elif [[ "$PROXY_UP" == "0" && "$path" == "proxy" ]]; then
     printf 'SKIP (proxy down)'
   else
     [[ "$capable" == "yes" && "$path" == "direct" ]] && HARD_FAILURES=$((HARD_FAILURES+1))
@@ -157,7 +170,7 @@ DIRECT_PROBE="$(probe_group "$ALB_DNS" -tls1_3)"
 DIRECT_GROUP="${DIRECT_PROBE##*|}"
 PROXY_GROUP=""
 if [[ "$PROXY_UP" == "1" ]]; then
-  PROXY_PROBE="$(openssl35 s_client -proxy "127.0.0.1:$SQUID_PORT" -connect "$ALB_DNS:443" \
+  PROXY_PROBE="$(openssl35 s_client -proxy "$(openssl35_host_address):$SQUID_PORT" -connect "$ALB_DNS:443" \
     -servername "$ALB_DNS" -tls1_3 -brief </dev/null 2>&1 || true)"
   PROXY_GROUP="$(grep -m1 'Negotiated TLS1.3 group:' <<<"$PROXY_PROBE" | sed -E 's/.*group: *//')"
 fi

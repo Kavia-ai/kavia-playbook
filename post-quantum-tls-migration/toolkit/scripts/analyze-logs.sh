@@ -35,7 +35,9 @@ if [[ -n "$FIXTURE" ]]; then
 else
   info "syncing s3://$LOG_BUCKET/$LOG_PREFIX/AWSLogs/ ..."
   awsx s3 sync "s3://$LOG_BUCKET/$LOG_PREFIX/AWSLogs/" "$TMPDIR_WORK/logs" >/dev/null
-  find "$TMPDIR_WORK/logs" -name '*.log.gz' -print0 | xargs -0 -r zcat >"$TMPDIR_WORK/all.log" || true
+  : >"$TMPDIR_WORK/all.log"
+  # find -exec ... + runs gzip only when files exist; portable to GNU and BSD.
+  find "$TMPDIR_WORK/logs" -name '*.log.gz' -exec gzip -dc {} + >>"$TMPDIR_WORK/all.log" 2>/dev/null || true
   RAW="$TMPDIR_WORK/all.log"
   SOURCE_DESC="s3://$LOG_BUCKET/$LOG_PREFIX/AWSLogs/"
 fi
@@ -64,7 +66,12 @@ SUMMARY="$(awk '
     if (n>0) printf "LAT\t%.3f\t%.3f\t%.3f\t%d\n", min, sum/n, max, n
   }' "$RAW")"
 
-TOTAL="$(grep -P '^TOTAL\t' <<<"$SUMMARY" | cut -f2)"
+summary_rows() {
+  # Print the SUMMARY lines whose first tab-separated field equals $1 (portable; no grep -P).
+  awk -F'\t' -v tag="$1" '$1 == tag' <<<"$SUMMARY"
+}
+
+TOTAL="$(summary_rows TOTAL | cut -f2)"
 
 # --- report -------------------------------------------------------------------------
 mkdir -p "$REPORTS_DIR"
@@ -80,7 +87,7 @@ REPORT="$REPORTS_DIR/keyexchange-summary.md"
   echo
   echo "| key exchange | connections |"
   echo "|---|---:|"
-  grep -P '^KX\t' <<<"$SUMMARY" | sort -t$'\t' -k3 -nr | while IFS=$'\t' read -r _ k v; do
+  summary_rows KX | sort -t$'\t' -k3 -nr | while IFS=$'\t' read -r _ k v; do
     echo "| $k | $v |"
   done
   echo
@@ -88,10 +95,10 @@ REPORT="$REPORTS_DIR/keyexchange-summary.md"
   echo
   echo "| protocol | connections |"
   echo "|---|---:|"
-  grep -P '^PROTO\t' <<<"$SUMMARY" | sort -t$'\t' -k3 -nr | while IFS=$'\t' read -r _ p v; do
+  summary_rows PROTO | sort -t$'\t' -k3 -nr | while IFS=$'\t' read -r _ p v; do
     echo "| $p | $v |"
   done
-  LAT_LINE="$(grep -P '^LAT\t' <<<"$SUMMARY" || true)"
+  LAT_LINE="$(summary_rows LAT)"
   if [[ -n "$LAT_LINE" ]]; then
     LAT_MIN="$(cut -f2 <<<"$LAT_LINE")"; LAT_AVG="$(cut -f3 <<<"$LAT_LINE")"
     LAT_MAX="$(cut -f4 <<<"$LAT_LINE")"; LAT_N="$(cut -f5 <<<"$LAT_LINE")"

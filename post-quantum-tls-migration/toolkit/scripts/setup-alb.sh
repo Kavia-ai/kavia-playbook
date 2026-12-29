@@ -27,7 +27,11 @@ if [[ -z "$ALB_ARN" || "$ALB_ARN" == "None" ]]; then
     --query 'LoadBalancers[0].LoadBalancerArn' --output text)"
   ok "created ALB $ALB_NAME"
 else
-  ok "reusing ALB $ALB_NAME"
+  # A name match alone is not proof of ownership: never modify an ALB this
+  # toolkit did not create.
+  elb_owned "$ALB_ARN" \
+    || die "ALB '$ALB_NAME' exists but is not tagged ManagedBy=pq-tls-toolkit and Project=$TAG_PROJECT. Refusing to modify it. Choose another ALB_NAME in .env."
+  ok "reusing ALB $ALB_NAME (ownership tags verified)"
 fi
 state_set ALB_ARN "$ALB_ARN"
 

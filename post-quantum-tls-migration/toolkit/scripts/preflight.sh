@@ -12,9 +12,7 @@ if [[ ! -f "$ENV_FILE" ]]; then
 fi
 load_env
 
-if [[ -z "$GUARD_PROD_ACCOUNTS" ]]; then
-  warn "GUARD_PROD_ACCOUNTS is empty in .env — set it to your production account IDs for safety"
-fi
+require_guard_config
 
 mkdir -p "$REPORTS_DIR"
 REPORT="$REPORTS_DIR/preflight-$(date -u +%Y%m%dT%H%M%SZ).txt"

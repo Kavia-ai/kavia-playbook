@@ -15,11 +15,14 @@ require_state ALB_DNS "run scripts/setup-alb.sh first"
 
 LOG_BUCKET="${LOG_BUCKET:-pq-tls-conn-logs-$ACCOUNT_ID}"
 LOG_PREFIX="${LOG_PREFIX:-conn}"
-state_set LOG_BUCKET "$LOG_BUCKET"
 
 # --- bucket -----------------------------------------------------------------------------
+# This script rewrites the bucket policy and lifecycle rules, and teardown empties
+# the bucket. Only ever do that to a bucket this toolkit created and tagged.
 if awsx s3api head-bucket --bucket "$LOG_BUCKET" >/dev/null 2>&1; then
-  ok "reusing bucket $LOG_BUCKET"
+  bucket_owned "$LOG_BUCKET" \
+    || die "bucket '$LOG_BUCKET' exists but is not tagged ManagedBy=pq-tls-toolkit and Project=$TAG_PROJECT. Refusing to modify it. Set a different LOG_BUCKET in .env."
+  ok "reusing bucket $LOG_BUCKET (ownership tags verified)"
 else
   if [[ "$AWS_REGION" == "us-east-1" ]]; then
     awsx s3api create-bucket --bucket "$LOG_BUCKET" >/dev/null
@@ -27,8 +30,11 @@ else
     awsx s3api create-bucket --bucket "$LOG_BUCKET" \
       --create-bucket-configuration "LocationConstraint=$AWS_REGION" >/dev/null
   fi
-  ok "created bucket $LOG_BUCKET"
+  awsx s3api put-bucket-tagging --bucket "$LOG_BUCKET" --tagging \
+    "TagSet=[{Key=Project,Value=$TAG_PROJECT},{Key=ManagedBy,Value=pq-tls-toolkit}]"
+  ok "created and tagged bucket $LOG_BUCKET"
 fi
+state_set LOG_BUCKET "$LOG_BUCKET"
 
 awsx s3api put-public-access-block --bucket "$LOG_BUCKET" \
   --public-access-block-configuration \
@@ -110,9 +116,9 @@ if [[ "${1:-}" == "--verify" ]]; then
   [[ -n "$KEY" && "$KEY" != "None" ]] \
     || die "no conn_log objects appeared in s3://$LOG_BUCKET/$LOG_PREFIX/AWSLogs/ within 10 minutes"
 
-  TMPLOG="$(mktemp --suffix=.log.gz)"
+  TMPLOG="$(mktemp)"
   awsx s3 cp "s3://$LOG_BUCKET/$KEY" "$TMPLOG" >/dev/null
-  ENTRY="$(zcat "$TMPLOG" | head -1)"
+  ENTRY="$(gzip -dc "$TMPLOG" | head -1)"
   rm -f "$TMPLOG"
   FIELD13="$(awk '{print $13}' <<<"$ENTRY")"
   [[ -n "$FIELD13" && "$FIELD13" != "-" ]] \

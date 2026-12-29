@@ -61,8 +61,12 @@ directory. Verify separately in the Task tab:
 
 ## Safety
 
-- The scripts hard-fail when the CLI profile resolves to any account listed in
-  `GUARD_PROD_ACCOUNTS`. Set it before running anything.
+- Preflight, the setup scripts and teardown hard-fail when the CLI profile
+  resolves to any account listed in `GUARD_PROD_ACCOUNTS`, and refuse to run
+  when the list is empty. Set it before running anything
+  (`ALLOW_EMPTY_GUARD=1` overrides it deliberately).
+- The scripts only reuse, modify or delete resources tagged
+  `ManagedBy=pq-tls-toolkit` and `Project=<TAG_PROJECT>`.
 - The sandbox security group opens tcp/443 to the internet and uses a
   self-signed certificate in ACM. It is a throwaway verification environment,
   not a production pattern.

@@ -18,9 +18,10 @@
 
 1. Copy `toolkit/.env.example` to `toolkit/.env`.
 2. Set `AWS_PROFILE` and `AWS_REGION` (default `us-west-2`).
-3. **Set `GUARD_PROD_ACCOUNTS` to your production account IDs.** Every script
-   hard-fails if the profile resolves to one of them. Leave it empty only when
-   there is no production account the credentials could ever reach.
+3. **Set `GUARD_PROD_ACCOUNTS` to your production account IDs.** Preflight, the
+   setup scripts and teardown hard-fail if the profile resolves to one of them,
+   and refuse to run at all when the list is empty. Set `ALLOW_EMPTY_GUARD=1`
+   only when the credentials could never reach a production account.
 4. From `toolkit/`, run `scripts/preflight.sh`. It validates credentials,
    account guard, tool versions, and that
    `ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09` exists in your region.

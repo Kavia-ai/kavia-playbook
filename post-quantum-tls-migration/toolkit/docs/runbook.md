@@ -166,6 +166,14 @@ resources remain. The toolkit and `reports/` stay put.
 - **DEFAULT negotiates classical** — the probe client isn't OpenSSL 3.5+;
   preflight's container fallback should have prevented this. Check
   `docker run --rm pq-tls/openssl35:local version`.
-- **Docker probes can't reach the ALB** — the helper container uses
-  `--network host`; on Docker Desktop (macOS) host networking is limited —
-  run from a Linux machine or VM.
+- **Docker probes can't reach the ALB** — the helper container uses default
+  Docker networking (no `--network host`), so it works on Linux and Docker
+  Desktop. Check that the host has outbound access on tcp/443. The proxy probe
+  reaches the host's Squid through `host.docker.internal`.
+- **A script refuses to reuse or delete a resource** — the toolkit only touches
+  resources tagged `ManagedBy=pq-tls-toolkit` and `Project=<TAG_PROJECT>`. If an
+  ALB or bucket with the configured name already exists without those tags,
+  choose a different `ALB_NAME` or `LOG_BUCKET` in `.env`.
+- **macOS** — the scripts avoid GNU-only flags, but the client matrix uses
+  `google-chrome`, and runs Chrome without a time limit unless `timeout` or
+  `gtimeout` (`brew install coreutils`) is installed.

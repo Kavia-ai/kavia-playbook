@@ -54,16 +54,56 @@ require_state() {
 
 awsx() { aws --profile "$AWS_PROFILE" --region "$AWS_REGION" "$@"; }
 
+require_guard_config() {
+  # Fail closed: an empty guard list would make the production guard a no-op.
+  if [[ -z "${GUARD_PROD_ACCOUNTS// /}" && "${ALLOW_EMPTY_GUARD:-0}" != "1" ]]; then
+    die "GUARD_PROD_ACCOUNTS is empty. Set it in .env to your production account IDs so these scripts refuse to run there. Set ALLOW_EMPTY_GUARD=1 only if this credential can never reach a production account."
+  fi
+}
+
 guard_not_production() {
-  # Hard-stop if the configured profile resolves to any guarded (real) account.
+  # Hard-stop if the configured profile resolves to any guarded production account.
   local acct guarded
+  require_guard_config
   acct="$(awsx sts get-caller-identity --query Account --output text 2>/dev/null)" \
     || die "cannot resolve caller identity for profile '$AWS_PROFILE' — run scripts/preflight.sh first"
   for guarded in $GUARD_PROD_ACCOUNTS; do
     [[ "$acct" == "$guarded" ]] \
-      && die "profile '$AWS_PROFILE' points at a REAL Kavia account ($acct) — aborting"
+      && die "profile '$AWS_PROFILE' points at a guarded production account ($acct) — aborting"
   done
   printf '%s' "$acct"
+}
+
+# ---- ownership checks --------------------------------------------------------
+# The toolkit only reuses, modifies or deletes resources that carry both
+# ManagedBy=pq-tls-toolkit and Project=$TAG_PROJECT. Each helper reads
+# tab-separated Key/Value lines (aws --output text) on stdin.
+owned_by_toolkit() {
+  awk -F'\t' -v proj="$TAG_PROJECT" '
+    $1 == "ManagedBy" && $2 == "pq-tls-toolkit" { m = 1 }
+    $1 == "Project" && $2 == proj { p = 1 }
+    END { exit !(m && p) }'
+}
+
+elb_owned() {
+  # elb_owned <arn> → success only if the load balancer carries the ownership tags
+  awsx elbv2 describe-tags --resource-arns "$1" \
+    --query 'TagDescriptions[0].Tags[].[Key,Value]' --output text 2>/dev/null | owned_by_toolkit
+}
+
+bucket_owned() {
+  awsx s3api get-bucket-tagging --bucket "$1" \
+    --query 'TagSet[].[Key,Value]' --output text 2>/dev/null | owned_by_toolkit
+}
+
+ec2_owned() {
+  awsx ec2 describe-tags --filters "Name=resource-id,Values=$1" \
+    --query 'Tags[].[Key,Value]' --output text 2>/dev/null | owned_by_toolkit
+}
+
+acm_owned() {
+  awsx acm list-tags-for-certificate --certificate-arn "$1" \
+    --query 'Tags[].[Key,Value]' --output text 2>/dev/null | owned_by_toolkit
 }
 
 ec2_tag_spec() {
@@ -106,14 +146,31 @@ ensure_openssl35() {
   ok "container OpenSSL $cv ready ($OSSL35_IMAGE)"
 }
 
-openssl35() {
-  # Run an OpenSSL 3.5+ CLI: system binary if new enough, else the helper container.
+openssl35_native() {
+  # Success when the host OpenSSL is new enough to run the probes directly.
   local sysv
   sysv="$(system_openssl_version)"
-  if [[ -n "$sysv" ]] && version_ge "$sysv" "3.5"; then
+  [[ -n "$sysv" ]] && version_ge "$sysv" "3.5"
+}
+
+openssl35() {
+  # Run an OpenSSL 3.5+ CLI: system binary if new enough, else the helper container.
+  # The container uses default networking, which works on Linux and Docker Desktop.
+  # host.docker.internal lets it reach a proxy published on the host (see
+  # openssl35_host_address).
+  if openssl35_native; then
     openssl "$@"
   else
-    docker run --rm --network host "$OSSL35_IMAGE" "$@"
+    docker run --rm --add-host=host.docker.internal:host-gateway "$OSSL35_IMAGE" "$@"
+  fi
+}
+
+openssl35_host_address() {
+  # Address that openssl35 should use to reach a service listening on this host.
+  if openssl35_native; then
+    printf '127.0.0.1'
+  else
+    printf 'host.docker.internal'
   fi
 }
 
