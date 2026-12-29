@@ -1,3 +1,7 @@
+---
+name: verify-pq-negotiation
+description: Prove which key-exchange group real clients and servers negotiate, using OpenSSL probes, a client matrix and ALB connection logs, and return a pass, blocked or pending verdict. Use after a listener-policy change, to set a baseline before one, or when asked which clients can negotiate hybrid post-quantum TLS.
+---
 # Verify PQ negotiation
 
 Prove which key-exchange group real clients and servers negotiate, and produce
@@ -15,7 +19,7 @@ is upgraded only when its real clients are observed negotiating a hybrid group.
 
 ## Procedure
 
-1. **Preconditions.** Complete [getting-started](../getting-started.md): AWS
+1. **Preconditions.** Complete [getting-started](../../getting-started.md): AWS
    profile, region, guard accounts, and OpenSSL 3.5+ (host or the toolkit's
    Docker helper). `scripts/preflight.sh` checks all of this.
 2. **Positive test.** Offer only the hybrid group and require it to succeed:

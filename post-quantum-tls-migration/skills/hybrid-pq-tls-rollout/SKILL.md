@@ -1,3 +1,7 @@
+---
+name: hybrid-pq-tls-rollout
+description: Apply the AWS hybrid post-quantum listener policy to one approved ALB listener through infrastructure-as-code, with an explicit policy value and a rollback path. Use when an inventory row is approved for a listener-policy change.
+---
 # Hybrid PQ TLS rollout
 
 Apply the AWS hybrid post-quantum listener policy to one approved ALB listener
@@ -34,7 +38,7 @@ listeners without explicit approval for that listener.
 4. **Apply the canary.** After approval, apply to the single canary listener.
    Read the policy back from the API to confirm it matches.
 5. **Hand off to verification.** Run the
-   [verification guide](verify-pq-negotiation.md) against the canary before
+   [verification guide](../verify-pq-negotiation/SKILL.md) against the canary before
    any further listener is considered.
 6. **Roll out in waves.** For each subsequent listener, repeat steps 2–5 with
    the same review. Keep connection logs enabled for at least several days so

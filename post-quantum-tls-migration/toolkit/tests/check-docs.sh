@@ -36,6 +36,35 @@ for wf in .kavia/workflows/*.md; do
   grep -q '^description: ' "$wf" || { echo "NO description: $wf"; FAILURES=$((FAILURES + 1)); }
 done
 
+# --- skill frontmatter -----------------------------------------------------------------
+# Every skill is skills/<name>/SKILL.md with name (equal to the folder) and description.
+SKILL_COUNT=0
+for skill in skills/*/SKILL.md; do
+  [[ -f "$skill" ]] || continue
+  SKILL_COUNT=$((SKILL_COUNT + 1))
+  folder="$(basename "$(dirname "$skill")")"
+  if [[ "$(head -1 "$skill")" != "---" ]]; then
+    echo "NO FRONTMATTER: $skill"
+    FAILURES=$((FAILURES + 1))
+    continue
+  fi
+  header="$(awk 'NR > 1 && /^---$/ { exit } NR > 1 { print }' "$skill")"
+  if ! grep -qx "name: $folder" <<<"$header"; then
+    echo "NAME MISMATCH: $skill needs 'name: $folder'"
+    FAILURES=$((FAILURES + 1))
+  fi
+  if ! grep -qE '^description: .+' <<<"$header"; then
+    echo "NO description: $skill"
+    FAILURES=$((FAILURES + 1))
+  fi
+done
+[[ "$SKILL_COUNT" -gt 0 ]] || { echo "NO skills/<name>/SKILL.md found"; FAILURES=$((FAILURES + 1)); }
+# Flat skill files from the earlier layout must not come back.
+for flat in skills/*.md; do
+  case "$(basename "$flat")" in README.md|Kavia.md|AGENTS.md) continue ;; esac
+  [[ -e "$flat" ]] && { echo "FLAT SKILL FILE: $flat (use skills/<name>/SKILL.md)"; FAILURES=$((FAILURES + 1)); }
+done
+
 # --- Kavia.md / AGENTS.md guides ------------------------------------------------------
 # Each Kavia.md needs a byte-identical AGENTS.md beside it, at most 200 lines, and
 # relative links that resolve.
@@ -71,4 +100,4 @@ if [[ "$FAILURES" -gt 0 ]]; then
   exit 1
 fi
 
-echo "check-docs: script references resolve; workflow headers present; $GUIDE_COUNT guide pair(s) valid"
+echo "check-docs: script references resolve; workflow headers present; $SKILL_COUNT skill(s) valid; $GUIDE_COUNT guide pair(s) valid"

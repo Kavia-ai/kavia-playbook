@@ -1,3 +1,7 @@
+---
+name: tls-endpoint-inventory
+description: Review a codebase and AWS account read-only to find every TLS termination point, client stack and current key-exchange status before a post-quantum migration. Use when starting a hybrid post-quantum TLS assessment or before any listener change.
+---
 # TLS endpoint inventory
 
 Review a customer's codebase and AWS account to find every place TLS terminates,

@@ -17,7 +17,7 @@ client and server negotiate — TLS 1.3 alone proves nothing about ML-KEM.
 
 ## Try it without installing the playbook
 
-Attach the [verification guide](skills/verify-pq-negotiation.md) and the
+Attach the [verification skill](skills/verify-pq-negotiation/SKILL.md) and the
 [analyzer fixture](toolkit/tests/conn_log_sample.log) to a KAVIA session and
 ask: “Which connections in this log used hybrid post-quantum key exchange? Do
 not save a skill, run scripts, or change any infrastructure.” Check: three
@@ -33,7 +33,7 @@ and paste this in the **Task** tab:
 ```text
 Set up the post-quantum TLS migration playbook in my current project from:
 https://github.com/Kavia-ai/kavia-playbook/tree/main/post-quantum-tls-migration
-Read the use-case README and skills/README.md. Create one reusable project skill per guide linked by the skill table, preserving its instructions. Install every Markdown workflow from the use case's .kavia/workflows/ into .kavia/workflows/ at my project root, preserving filenames, YAML headers and contents.
+Read the use-case README and skills/README.md. Install each skill folder linked by the skill table as one reusable project skill, preserving its SKILL.md frontmatter and instructions. Install every Markdown workflow from the use case's .kavia/workflows/ into .kavia/workflows/ at my project root, preserving filenames, YAML headers and contents.
 Skip identical items, ask before replacing different ones, and leave unrelated files alone. Perform setup only. Do not run any skill or workflow, execute the toolkit, or change infrastructure. Report newly created, already present/skipped, and unresolved items by name. Reconcile the report with both source inventories; identify unreadable sources or items not discoverable after setup.
 ```
 
@@ -42,7 +42,7 @@ the downloaded use-case folder, including its hidden `.kavia/workflows/`
 directory. Verify separately in the Task tab:
 
 - “List the skills available in this project without running them.” Compare
-  with the three guides in the [skill index](skills/README.md).
+  with the three skills in the [skill index](skills/README.md).
 - “List the workflows available in this project without running them.” Look
   for `assess-pq-tls-readiness` and `migrate-pq-tls`.
 
